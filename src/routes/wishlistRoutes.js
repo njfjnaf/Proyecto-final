@@ -1,0 +1,48 @@
+import express from "express";
+import { body, param } from "express-validator";
+import {
+  getWishlist,
+  getWishlistByUser,
+  deleteWishlist,
+} from "../controllers/wishlistControllers.js";
+import validate from "../middlewares/validation.js";
+import authMiddleware from "../middlewares/authMiddleweare.js";
+import isAdmin from "../middlewares/isAdminMiddleware.js";
+
+const router = express.Router();
+
+const wishlistIdValidation = [
+  param("id")
+    .isMongoId()
+    .withMessage("Wishlist ID must be a valid MongoDB ObjectId"),
+];
+
+const userIdValidation = [
+  param("id")
+    .isMongoId()
+    .withMessage("User ID must be a valid MongoDB ObjectId"),
+];
+
+const addProductValidation = [
+  body("userId").isMongoId().withMessage("User ID must be a valid MongoDB ObjectId"),
+  body("productId").isMongoId().withMessage("Product ID must be a valid MongoDB ObjectId"),
+];
+
+const removeProductValidation = [
+  param("id").isMongoId().withMessage("Wishlist ID must be a valid MongoDB ObjectId"),
+  body("productId").isMongoId().withMessage("Product ID must be a valid MongoDB ObjectId"),
+];
+
+router.get("/wishlist", authMiddleware, isAdmin, getWishlist);
+router.get("/wishlist/user/:id", authMiddleware, userIdValidation, validate, getWishlistByUser);
+router.post("/wishlist", authMiddleware, addProductValidation, validate);
+router.delete(
+  "/wishlist/:id/product",
+  authMiddleware,
+  removeProductValidation,
+  validate,
+  deleteWishlist
+);
+router.delete("/wishlist/:id", authMiddleware, wishlistIdValidation, validate, deleteWishlist);
+
+export default router;
